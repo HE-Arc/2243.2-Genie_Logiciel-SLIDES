@@ -46,6 +46,8 @@
     .reveal table.defs td { padding: 8px 20px; border-bottom: 1px solid #ccc; vertical-align: top; }
     .reveal ul.dir li { font-family: 'Courier New', Courier, monospace; font-weight: bold; margin: 4px 0; }
     .reveal .worktrees img { display: block; margin: 40px auto 0; width: 1800px; }
+    .reveal ul.bullets { display: block; margin-left: 240px; margin-right: 60px; }
+    .reveal ul.bullets li { margin: 10px 0; }
   </style>
 </head>
 
@@ -252,6 +254,33 @@ fatal: 'BLC_001_Feature' is already used by worktree at 'D:/dev/proj'
         </section>
 
         <section>
+          <h2>11.3 Un worktree = un copier-coller ?</h2>
+          <p>Oui pour les fichiers. Non pour le dépôt.</p>
+          <h3><highlight>Ce qui colle</highlight></h3>
+          <ul class="bullets">
+            <li>Un deuxième dossier avec les fichiers du projet</li>
+            <li>On y travaille sans toucher à l'original</li>
+          </ul>
+          <h3><highlight>Ce qui ne colle pas</highlight></h3>
+          <ul class="bullets">
+            <li>Copier-coller : <b>deux dépôts</b>, chacun son <mono>.git</mono>.<br>Un commit reste dans sa copie (sans push/pull).</li>
+            <li>Worktree : <b>un dépôt</b>, deux dossiers.<br>Historique, branches et stash partagés.<br>Un commit est visible partout (<mono>git&nbsp;log&nbsp;hotfix</mono>).</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>11.3 Ce qui ne colle pas (suite)</h2>
+          <ul class="bullets">
+            <li>Une branche : un seul worktree à la fois.<br>D'où le <mono>-b hotfix</mono>. Une copie n'a pas cette limite.</li>
+            <li>Aucun historique dupliqué : seulement les fichiers.</li>
+            <li>Supprimer avec <mono>git worktree remove</mono>.<br>Dossier effacé à la main : <mono>git worktree prune</mono>.</li>
+          </ul>
+          <br>
+          <p>Plus juste :</p>
+          <p><success>« Les fichiers copiés à côté, mais un seul <mono>.git</mono>. »</success></p>
+        </section>
+
+        <section>
           <h2>11.3 Worktrees sous le capot</h2>
           <p>Dans un worktree, <mono>.git</mono> n'est pas un dossier mais un <b>fichier</b> :</p>
           <div class="term">
@@ -305,7 +334,7 @@ proj/.git/worktrees/proj-hotfix/
           <p class="small">Par groupes de 2, sur votre repo GitLab :</p>
           <ol class="steps small">
             <li>Créer une branche <mono>&lt;Dev&gt;_&lt;Id&gt;_Feature</mono>, faire un commit, puis laisser une modification <b>non commitée</b></li>
-            <li>Un bug urgent arrive : créer un worktree <mono>../&lt;repo&gt;-hotfix</mono> avec une branche <mono>hotfix</mono> partant de <mono>main</mono></li>
+            <li>Créer un worktree <mono>../&lt;repo&gt;-hotfix</mono> avec une branche <mono>hotfix</mono> partant de <mono>main</mono></li>
             <li>Dans le worktree : corriger, commit, fusionner dans <mono>main</mono>, push</li>
             <li>Supprimer le worktree et la branche <mono>hotfix</mono></li>
             <li>Revenir dans le dossier principal : la modification non commitée est toujours là. Rebaser la feature sur <mono>main</mono></li>
