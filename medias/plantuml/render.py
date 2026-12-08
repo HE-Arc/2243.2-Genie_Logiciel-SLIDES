@@ -10,7 +10,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-SERVER = "https://yk-hes-ete.k8s-ext.ing.he-arc.ch/svg"
+SERVER = "https://www.plantuml.com/plantuml/svg"
 SOURCE_DIR = Path(__file__).resolve().parent
 OUTPUT_DIR = SOURCE_DIR.parent
 

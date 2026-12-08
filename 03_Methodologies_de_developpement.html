@@ -149,9 +149,8 @@
         <section>
           <h2>3.4 Motivations</h2>
           <h3><highlight>Coûts !!</highlight></h3>
-          <p class="center">
-            <img src="./medias/couts_waterfall_agile.jpg" alt="Waterfall : 14 % Successful, 57 % Challenged, 29 % Failed ; Agile : 42 % Successful, 49 % Challenged, 9 % Failed" width="1400px">
-          </p>
+          <div class="diagram cost-pies" data-label="Waterfall : 14 % Successful, 57 % Challenged, 29 % Failed ; Agile : 42 % Successful, 49 % Challenged, 9 % Failed"></div>
+          <p class="footnote center">Source: The CHAOS Manifesto, The Standish Group, 2012.</p>
         </section>
 
         <section>
@@ -402,9 +401,45 @@
       div.innerHTML = s;
     }
 
+    // Waterfall vs Agile project outcomes [The CHAOS Manifesto, 2012], inside <div class="cost-pies">
+    function buildCostPies() {
+      const div = document.querySelector(".cost-pies");
+      if (!div) return;
+      const COLORS = { Successful: "#B7EA8B", Challenged: "#F6F07D", Failed: "#C6353A" };
+      // Slices clockwise from 12 o'clock, same order as the source
+      const PIES = [
+        { title: "Waterfall", cx: 330, slices: [["Challenged", 57], ["Successful", 14], ["Failed", 29]] },
+        { title: "Agile",     cx: 930, slices: [["Challenged", 49], ["Successful", 42], ["Failed", 9]] },
+      ];
+      const CY = 370, R = 250;
+      let s = `<svg viewBox="0 0 1600 640" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${div.dataset.label || ""}" style="width: 1400px; height: auto;">`;
+      PIES.forEach(p => {
+        const pt = (a, r) => [p.cx + r * Math.cos(a), CY + r * Math.sin(a)];
+        s += svgText(p.cx, 60, [p.title], 56, "#000");
+        let a0 = -Math.PI / 2;
+        p.slices.forEach(([name, pct]) => {
+          const a1 = a0 + (pct / 100) * 2 * Math.PI;
+          const [x0, y0] = pt(a0, R), [x1, y1] = pt(a1, R);
+          s += `<path d="M${p.cx},${CY} L${x0},${y0} A${R},${R} 0 ${pct > 50 ? 1 : 0},1 ${x1},${y1} Z" fill="${COLORS[name]}" stroke="#fff" stroke-width="4"/>`;
+          const [lx, ly] = pt((a0 + a1) / 2, R * (pct < 15 ? 0.72 : 0.6));
+          s += svgText(lx, ly, [`${pct}%`], 36, name === "Failed" ? "#fff" : "#222");
+          a0 = a1;
+        });
+      });
+      // Legend
+      ["Successful", "Challenged", "Failed"].forEach((name, i) => {
+        const y = 290 + i * 80;
+        s += `<rect x="1300" y="${y - 24}" width="48" height="48" fill="${COLORS[name]}"/>`;
+        s += `<text x="1370" y="${y}" font-size="40" font-family="${FONT}" fill="#222" dominant-baseline="middle">${name}</text>`;
+      });
+      s += `</svg>`;
+      div.innerHTML = s;
+    }
+
     buildRoadmaps();
     buildLifecycles();
     buildUsagePie();
+    buildCostPies();
 
     // More info about initialization & config:
     // - https://revealjs.com/initialization/
