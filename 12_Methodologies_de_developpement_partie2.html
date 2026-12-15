@@ -48,6 +48,8 @@
     .reveal h2 mono, .reveal h3 mono { text-transform: none; }
     .reveal ul.bullets { display: block; margin-left: 240px; margin-right: 100px; }
     .reveal ul.bullets li { margin: 14px 0; }
+    /* No bullet marks: one idea per line; nested lists keep their marks */
+    .reveal ul.bullets, .reveal .split .txt ul, .reveal .vs div ul { list-style: none; }
     .reveal table.grid { margin: 0 auto; border-collapse: collapse; font-size: 0.72em; }
     .reveal table.grid th, .reveal table.grid td { border: 1px solid #999; padding: 10px 18px; vertical-align: top; text-align: left; }
     .reveal table.grid th { background: #dbe5f1; }
@@ -88,6 +90,17 @@
     .reveal .gherkin pre code { font-size: 26px; line-height: 1.3em; max-height: 800px; }
     .reveal .gherkin .gk { color: #0000FF; font-weight: bold; }
     .reveal .gherkin .gc { color: #808080; font-style: italic; }
+
+    /* 12.13 Worked example: code side by side, steps */
+    .reveal .code2 { display: flex; justify-content: center; gap: 40px; margin-top: 10px; }
+    .reveal .code2 > div { width: 820px; }
+    .reveal .code2 p { margin: 0 0 6px 0; padding-left: 0; text-align: center; font-weight: bold; }
+    .reveal .code2 pre { width: 100%; margin: 0; }
+    .reveal .code2 pre code, .reveal .code1 pre code { font-size: 24px; line-height: 1.3em; padding: 14px 20px; }
+    .reveal .code1 pre { width: 1300px; margin: 10px auto; }
+    .reveal .steps3 { display: flex; justify-content: center; gap: 30px; margin: 20px 0 30px 0; }
+    .reveal .steps3 div { width: 520px; padding: 18px; border: 3px solid #0000FF; font-size: 0.75em; text-align: center; }
+    .reveal .steps3 div b { display: block; color: #0000FF; margin-bottom: 8px; }
   </style>
 </head>
 
@@ -109,13 +122,14 @@
           Méthodologies de développement (partie 2)
         </h2>
         <p>Vue d'ensemble</p>
+        <p>Vocabulaire : LLM, agent, harnais</p>
         <p>12.7 L'humain aux bords de la boucle</p>
         <p>12.8 Choisir le niveau d'autonomie</p>
         <p>12.9 Gérer le contexte</p>
         <p>12.10 Garder le contrôle avec Git</p>
         <p>12.11 Plusieurs agents : une organisation</p>
         <p>12.12 Les limites des tests</p>
-        <p>Dans mes projets</p>
+        <p>12.13 Un exemple de bout en bout</p>
       </section>
 
       <!----------          VUE D'ENSEMBLE          ---------->
@@ -129,6 +143,66 @@
         <section>
           <h2>Rappel : partie 1</h2>
           <div class="seq short"><img src="./medias/methode_agentique_sequence.svg" alt="Diagramme de séquence du développement agentique : Client, Analyse, Conception, Implémentation, Test et intégration, Maintenance ; boucle pour chaque fonctionnalité ; agents code, tests, qualité, revue et gestion ; l'humain vérifie et valide"></div>
+        </section>
+
+      </section>
+
+      <!----------          VOCABULAIRE          ---------->
+      <section>
+
+        <section>
+          <h2>Vocabulaire : LLM</h2>
+          <ul class="bullets">
+            <li><b>LLM</b> (<em>Large Language Model</em>) : <highlight>prédit la suite d'un texte</highlight></li>
+            <li>Entrée : le <highlight>contexte</highlight> ; sortie : du texte</li>
+            <li><highlight>Sans mémoire</highlight> (12.9), <highlight>non déterministe</highlight></li>
+            <li>Contexte flou ⇒ il <highlight>devine</highlight>, avec assurance (12.7)</li>
+          </ul>
+          <p class="footnote center">Exemples : Claude, GPT, Gemini, Mistral, Qwen (en local avec Ollama)</p>
+        </section>
+
+        <section>
+          <h2>Vocabulaire : agent</h2>
+          <ul class="bullets small">
+            <li><b>Agent</b> : LLM + <highlight>outils</highlight> + <highlight>boucle</highlight> ; le LLM décide la suite</li>
+            <li><b>Outil</b> : action demandée par le LLM, exécutée par le harnais</li>
+          </ul>
+          <div class="center"><svg viewBox="0 0 1500 360" xmlns="http://www.w3.org/2000/svg" style="width: 1300px; height: auto; font-family: Roboto, sans-serif;"><text x="910" y="22" text-anchor="middle" font-size="22" fill="#595959">plus d'outil à demander</text><g transform="translate(0,30)"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#000"/></marker></defs><rect x="10" y="40" width="230" height="110" rx="12" fill="#FFFFFF" stroke="#595959" stroke-width="3"/><text x="125.0" y="90.0" text-anchor="middle" font-size="26" font-weight="bold" fill="#000">Tâche</text><text x="125.0" y="120.0" text-anchor="middle" font-size="26" font-weight="normal" fill="#000">(prompt)</text><rect x="330" y="40" width="260" height="110" rx="12" fill="#EEF2FF" stroke="#0000FF" stroke-width="3"/><text x="460.0" y="90.0" text-anchor="middle" font-size="26" font-weight="bold" fill="#000">LLM</text><text x="460.0" y="120.0" text-anchor="middle" font-size="26" font-weight="normal" fill="#000">décide la suite</text><rect x="700" y="40" width="420" height="110" rx="12" fill="#FFF4E5" stroke="#FF6600" stroke-width="3"/><text x="910.0" y="90.0" text-anchor="middle" font-size="26" font-weight="bold" fill="#000">Le harnais exécute l'outil</text><text x="910.0" y="120.0" text-anchor="middle" font-size="26" font-weight="normal" fill="#000">lire, écrire, lancer les tests</text><rect x="700" y="210" width="420" height="100" rx="12" fill="#FFF4E5" stroke="#FF6600" stroke-width="3"/><text x="910.0" y="255.0" text-anchor="middle" font-size="26" font-weight="bold" fill="#000">Résultat ajouté</text><text x="910.0" y="285.0" text-anchor="middle" font-size="26" font-weight="normal" fill="#000">au contexte</text><rect x="1230" y="40" width="260" height="110" rx="12" fill="#FFFFFF" stroke="#595959" stroke-width="3"/><text x="1360.0" y="90.0" text-anchor="middle" font-size="26" font-weight="bold" fill="#000">Fin</text><text x="1360.0" y="120.0" text-anchor="middle" font-size="26" font-weight="normal" fill="#000">réponse sans outil</text><line x1="240" y1="95" x2="326" y2="95" stroke="#000" stroke-width="3" fill="none" marker-end="url(#arr)"/><line x1="590" y1="95" x2="696" y2="95" stroke="#000" stroke-width="3" fill="none" marker-end="url(#arr)"/><text x="643" y="80" text-anchor="middle" font-size="22" fill="#595959">outil ?</text><line x1="910" y1="150" x2="910" y2="206" stroke="#000" stroke-width="3" fill="none" marker-end="url(#arr)"/><polyline points="700,260 460,260 460,154" stroke="#000" stroke-width="3" fill="none" marker-end="url(#arr)"/><text x="580" y="250" text-anchor="middle" font-size="22" fill="#595959">et on recommence</text><path d="M 460 40 C 460 0, 1360 0, 1360 36" stroke="#000" stroke-width="3" fill="none" marker-end="url(#arr)"/></g></svg></div>
+          <ul class="bullets small">
+            <li><b>Workflow</b> : le code décide du chemin</li>
+            <li>Dans ce cours : un agent = un <highlight>rôle</highlight> (12.11)</li>
+          </ul>
+          <p class="footnote center">Source : E. Schluntz, B. Zhang. « Building effective agents ». Anthropic (2024)</p>
+        </section>
+
+        <section>
+          <h2>Vocabulaire : harnais</h2>
+          <ul class="bullets">
+            <li><b>Harnais</b> (<em>harness</em>) : <highlight>tout sauf le modèle</highlight></li>
+            <li>Contexte (<mono>AGENTS.md</mono>, fichiers), outils, boucle, arrêt</li>
+            <li><highlight>Permissions</highlight>, <highlight>hooks</highlight> : ex. <mono>tests/</mono> en lecture seule</li>
+            <li>CI <highlight>hors</highlight> du harnais : le harnais limite, la CI vérifie</li>
+            <li><highlight>Sécurité</highlight> : l'agent peut suivre des instructions cachées dans ce qu'il lit (une issue, une page web)</li>
+            <li>Données privées + contenu non fiable + accès au réseau : une fuite devient possible</li>
+          </ul>
+          <p class="footnote center">Exemples : Claude Code, Codex CLI, Gemini CLI, opencode<br>Source : S. Willison. « The lethal trifecta for AI agents: private data, untrusted content, and external communication ». simonwillison.net (2025)</p>
+        </section>
+
+        <section>
+          <h2>💻 Question</h2>
+          <br><br>
+          <h3 class="center">Vous collez du code dans un chat web,<br>vous lancez les tests, vous recollez les erreurs.<br><br>Où sont le LLM, l'agent, le harnais ?</h3>
+        </section>
+
+        <section>
+          <h2>💻 Réponse</h2>
+          <h3>Vous collez du code dans un chat web, vous lancez les tests, vous recollez les erreurs. Où sont le LLM, l'agent, le harnais ?</h3>
+          <ul class="bullets">
+            <li>LLM : derrière le chat</li>
+            <li>Harnais : <highlight>vous</highlight> (contexte, tests, boucle)</li>
+            <li>Agent : LLM + vous</li>
+            <li>Un vrai harnais : automatise et limite</li>
+          </ul>
         </section>
 
       </section>
@@ -159,20 +233,6 @@
         </section>
 
         <section>
-          <h2>12.7 EARS : d'où ça vient ?</h2>
-          <ul class="bullets">
-            <li><highlight>EARS</highlight> : <em>Easy Approach to Requirements Syntax</em></li>
-            <li>A. Mavin et ses collègues, <highlight>Rolls-Royce</highlight>, 2009 : exigences des calculateurs de moteurs d'avion (FADEC), à partir des règlements de navigabilité</li>
-            <li>Constat : les exigences rédigées librement sont ambiguës, vagues, trop complexes, dupliquées… et <highlight>incomplètes</highlight>, surtout pour les cas d'erreur</li>
-            <li>Idée : contraindre « doucement » la langue naturelle avec <highlight>quelques mots-clés</highlight> et un ordre fixe</li>
-            <li>Lisible sans formation, sans outil</li>
-            <li>Depuis 2025 : format des exigences du développement piloté par la spec (par exemple Kiro, AWS : <mono>requirements.md</mono>)</li>
-          </ul>
-          <br>
-          <p class="footnote center">Source : A. Mavin, P. Wilkinson, A. Harwood, M. Novak. « Easy Approach to Requirements Syntax (EARS) ». 17th IEEE International Requirements Engineering Conference (RE'09), p. 317-322 (2009)<br>Kiro. « Specs ». kiro.dev/docs/specs (2026)</p>
-        </section>
-
-        <section>
           <h2>12.7 EARS : cinq gabarits</h2>
           <p class="center small">Gabarit général : [<span class="ears-kw">While</span> état] [<span class="ears-kw">When</span> événement] le &lt;système&gt; <span class="ears-kw">shall</span> &lt;réponse&gt;</p>
           <table class="grid ears">
@@ -187,7 +247,7 @@
             <li>Les gabarits se combinent : <b>Tant que</b> le compte est actif, <b>quand</b> le client demande un retrait…</li>
             <li>Une exigence, une phrase, un « doit »</li>
           </ul>
-          <p class="footnote center">Source : Mavin et al. (2009), mots-clés d'origine en anglais, traduction libre</p>
+          <p class="footnote center">Source : A. Mavin, P. Wilkinson, A. Harwood, M. Novak. « Easy Approach to Requirements Syntax (EARS) ». RE'09, p. 317-322 (2009) ; mots-clés d'origine en anglais, traduction libre</p>
         </section>
 
         <section>
@@ -218,20 +278,6 @@
         </section>
 
         <section>
-          <h2>12.7 Gherkin : d'où ça vient ?</h2>
-          <ul class="bullets">
-            <li><highlight>2003</highlight> : D. North enseigne le TDD ; les mots « test » et « assert » égarent les développeurs (quoi tester ? comment nommer ?)</li>
-            <li><highlight>2004</highlight> : avec C. Matts, le gabarit <b>Given</b> (contexte) / <b>When</b> (événement) / <b>Then</b> (résultat)</li>
-            <li><highlight>2006</highlight> : « Introducing BDD » ; le test devient la description d'un comportement</li>
-            <li><highlight>2008</highlight> : A. Hellesøy crée l'outil <highlight>Cucumber</highlight> (concombre) et son langage <highlight>Gherkin</highlight> (cornichon)</li>
-            <li>Un même texte est lu par le métier et <highlight>exécuté</highlight> comme test de recette (Cucumber, Behave, pytest-bdd, SpecFlow/Reqnroll…)</li>
-            <li>Mots-clés traduits dans plus de 70 langues, dont le français : <mono>Fonctionnalité</mono>, <mono>Scénario</mono>, <mono>Étant donné</mono>, <mono>Quand</mono>, <mono>Alors</mono></li>
-          </ul>
-          <br>
-          <p class="footnote center">Sources : D. North. « Introducing BDD ». Better Software (2006)<br>M. Fowler. « GivenWhenThen ». martinfowler.com (2013)<br>A. Hellesøy. « BDD Tool Cucumber is 10 Years Old » (interview). InfoQ (2018)</p>
-        </section>
-
-        <section>
           <h2>12.7 Gherkin : un exemple</h2>
           <div class="gherkin">
             <pre><code class="nohighlight" data-trim data-noescape>
@@ -255,6 +301,7 @@
             <li>Des valeurs concrètes : un <highlight>exemple</highlight>, pas une règle générale</li>
             <li>Chaque ligne est reliée à une fonction de test (<em>step definition</em>) : le scénario s'exécute</li>
           </ul>
+          <p class="footnote center">Source : D. North. « Introducing BDD ». Better Software (2006)</p>
         </section>
 
         <section>
@@ -272,7 +319,7 @@
       |   100 |      30 | accepté  |            70 |
       |    30 |      30 | accepté  |             0 |
       |    20 |      30 | refusé   |            20 |
-      |   100 |       0 | refusé   |           100 |
+      |   100 |       0 | accepté  |           100 |
             </code></pre>
           </div>
           <ul class="bullets small">
@@ -331,9 +378,10 @@
             <li>Le reste : conception, réunions, revue, coordination</li>
             <li>Produire du code plus vite charge la suite : revue, tests, intégration</li>
             <li>80 % des développeurs utilisent l'IA ; 29 % font confiance à son exactitude</li>
+            <li>Mesuré : 16 développeurs expérimentés, sur leurs propres projets, <highlight>19 % plus lents</highlight> avec l'IA ; ils prévoyaient de gagner 24 %</li>
           </ul>
           <br>
-          <p class="footnote center">Source : J. Butler, B. Houck, M.-A. Storey, T. Lowdermilk, S. Clarke, E. Murphy-Hill. « Eight Myths on Software Engineering and GenAI ». ACM Queue (2026)</p>
+          <p class="footnote center">Sources : J. Butler, B. Houck, M.-A. Storey, T. Lowdermilk, S. Clarke, E. Murphy-Hill. « Eight Myths on Software Engineering and GenAI ». ACM Queue (2026)<br>J. Becker, N. Rush, B. Barnes, D. Rein. « Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity ». METR, arXiv:2507.09089 (2025)</p>
         </section>
 
         <section>
@@ -363,6 +411,7 @@
           <ul class="bullets">
             <li><highlight>Au mieux environ 14 %</highlight> : la part du temps passée à écrire du code (Butler et al., 2026)</li>
             <li>Le reste ne change pas, et la charge passe à la revue, aux tests, à l'intégration</li>
+            <li>Mesuré : parfois une perte, 19 % plus lents (Becker et al., 2025)</li>
           </ul>
           <h3>Qui répond d'un bug dans ce code ?</h3>
           <ul class="bullets">
@@ -500,7 +549,7 @@
         <section>
           <h2>12.10 Git, le filet de sécurité</h2>
           <ul class="bullets">
-            <li>Commiter avant de lancer l'agent : <mono>git diff</mono> montre tout ce qu'il a changé, <mono>git restore .</mono> l'annule (ch. 10)</li>
+            <li>Commiter avant de lancer l'agent : <mono>git diff</mono> montre ce qu'il a changé, <mono>git restore .</mono> l'annule (ch. 10)</li>
             <li>Une tâche, une branche ou un worktree (ch. 11) : une tentative ratée se jette</li>
             <li>De petits commits : autant de points de retour</li>
             <li><highlight>Relire le diff, pas le résumé de l'agent</highlight></li>
@@ -534,10 +583,11 @@
           <ul class="bullets">
             <li><highlight>Conway (1968)</highlight> : une organisation produit des systèmes qui copient sa structure de communication</li>
             <li><highlight>Brooks (1975)</highlight> : n personnes, n(n − 1)/2 canaux de communication ; la coordination coûte</li>
-            <li>Avec des agents : un agent, un module ; les interfaces sont fixées dans la spec avant de lancer</li>
+            <li>Avec des agents : un agent, un rôle ; qui lit et écrit quoi est fixé avant de lancer</li>
+            <li>Plusieurs agents plutôt qu'un seul : <highlight>débattu</highlight> ; le gain est souvent faible, les échecs viennent de la spec, du désalignement entre agents, de la vérification</li>
           </ul>
           <br>
-          <p class="footnote center">Sources : M. E. Conway. « How Do Committees Invent? ». Datamation 14(4) (1968)<br>F. P. Brooks Jr. The Mythical Man-Month. Addison-Wesley (1975)</p>
+          <p class="footnote center">Sources : M. E. Conway. « How Do Committees Invent? ». Datamation 14(4) (1968)<br>F. P. Brooks Jr. The Mythical Man-Month. Addison-Wesley (1975)<br>M. Cemri et al. « Why Do Multi-Agent LLM Systems Fail? ». NeurIPS (2025) ; W. Yan. « Don't Build Multi-Agents ». Cognition (2025)</p>
         </section>
 
         <section>
@@ -545,7 +595,7 @@
           <table class="grid">
             <tr><th>Agent</th><th>Écrit</th><th>Ne touche pas</th><th>Part de</th></tr>
             <tr><td>Tests</td><td><mono>tests/</mono></td><td>le code, la spec</td><td>la spec, jamais le code</td></tr>
-            <tr><td>Code</td><td>le code source</td><td><mono>tests/</mono>, la config du CI et des analyseurs</td><td>la spec, les tests en boîte noire</td></tr>
+            <tr><td>Code</td><td>le code source</td><td><mono>tests/</mono>, la config de la CI et des analyseurs</td><td>la spec, les tests en boîte noire</td></tr>
             <tr><td>Qualité</td><td>des mesures : analyse statique, complexité</td><td>le code, les tests</td><td>le diff, les règles d'<mono>AGENTS.md</mono></td></tr>
             <tr><td>Revue et gestion</td><td>l'ordre des tâches, l'avancement, les commentaires de revue</td><td>le code, les tests</td><td>la spec, le diff</td></tr>
             <tr><td>Humain</td><td>la spec, les validations, le merge</td><td>—</td><td>—</td></tr>
@@ -571,23 +621,16 @@
 
 
         <section>
-          <h2>💻 12.11 Questions</h2>
+          <h2>💻 12.11 Question</h2>
           <br><br>
           <h3 class="center">Pourquoi l'agent tests ne doit-il jamais lire le code ?</h3>
-          <br>
-          <h3 class="center">Notre découpage en agents vise quelles catégories d'échec ?</h3>
         </section>
 
         <section>
-          <h2>💻 12.11 Réponses</h2>
+          <h2>💻 12.11 Réponse</h2>
           <h3>Pourquoi l'agent tests ne doit-il jamais lire le code ?</h3>
           <ul class="bullets">
             <li>S'il lit le code, ses tests confirment le code au lieu de la spec : une tautologie</li>
-          </ul>
-          <h3>Notre découpage en agents vise quelles catégories d'échec ?</h3>
-          <ul class="bullets">
-            <li>La conception : rôles et permissions explicites, un agent par module</li>
-            <li>La vérification : agents qualité et revue, validation humaine</li>
           </ul>
         </section>
 
@@ -639,6 +682,230 @@
 
       </section>
 
+      <!----------          12.13 UN EXEMPLE DE BOUT EN BOUT          ---------->
+      <section>
+
+        <section>
+          <h2>12.13 Un exemple : le tarif d'un parking</h2>
+          <ul class="bullets">
+            <li>Un projet qui compile et tourne : <mono>parking_cli</mono> reçoit des durées en minutes</li>
+            <li>Nouvelle fonctionnalité : <highlight>le calcul du tarif</highlight></li>
+          </ul>
+          <div class="code1">
+            <pre><code class="cpp" data-trim>
+int parking_fee(int minutes);   // fee in whole CHF
+            </code></pre>
+          </div>
+          <div class="steps3">
+            <div><b>1. Compiler, lancer</b>à la main : CMake, Ninja</div>
+            <div><b>2. Spec ⇒ agent</b>un script, un appel au modèle</div>
+            <div><b>3. Recompiler, tester</b>à la main, puis corriger la spec</div>
+          </div>
+          <p class="footnote center">Atelier : <mono>2243.2_Atelier_Parking.zip</mono>, site du cours, page du chapitre 12</p>
+        </section>
+
+        <section>
+          <h2>💻 12.13 À vous : compiler et lancer</h2>
+          <ul class="bullets small">
+            <li>Décompresser <mono>2243.2_Atelier_Parking.zip</mono> ; prérequis : CMake, Ninja, C++17, Python&nbsp;≥&nbsp;3.8</li>
+          </ul>
+          <div class="code2">
+            <div>
+              <p>Commandes</p>
+              <pre><code class="bash" data-trim>
+cmake -S . -B build -G Ninja
+cmake --build build
+build/parking_cli 0 30 61 -5
+ctest --test-dir build
+              </code></pre>
+            </div>
+            <div>
+              <p>Résultat attendu</p>
+              <pre><code class="nohighlight" data-trim>
+0 ERREUR
+30 ERREUR
+61 ERREUR
+-5 ERREUR
+0% tests passed, 12 tests failed out of 12
+              </code></pre>
+            </div>
+          </div>
+          <ul class="bullets small">
+            <li>Le projet tourne ; le tarif n'est pas encore écrit : <mono>src/parking.cpp</mono> lève une exception</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>12.13 Le but : les tests du client</h2>
+          <table class="grid small-table">
+            <tr><th>Durée (min)</th><td>0</td><td>15</td><td>30</td><td>45</td><td>60</td><td>61</td><td>90</td><td>120</td><td>1000</td><td>1450</td><td>2880</td><td>−5</td></tr>
+            <tr><th>Tarif (CHF)</th><td>0</td><td>0</td><td>0</td><td>2</td><td>2</td><td>3</td><td>3</td><td>4</td><td>20</td><td>21</td><td>40</td><td>erreur</td></tr>
+          </table>
+          <ul class="bullets small">
+            <li><mono>tests/test_parking.cpp</mono> : 12 tests, un par durée ; but : <highlight>12 / 12</highlight></li>
+            <li>L'agent ne les voit pas : il ne reçoit que la spec</li>
+            <li>Ici, les tests sont donnés complets ; d'habitude, non (fin de la section)</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>12.13 La spec : <mono>spec/parking.md</mono></h2>
+          <ul class="bullets">
+            <li><b>REQ-PARK-01</b> Le système <b>doit</b> calculer le tarif d'un stationnement, en CHF entiers, à partir de sa durée en minutes.</li>
+            <li><b>REQ-PARK-02</b> <b>Quand</b> la durée est inférieure à 30 minutes, le système <b>doit</b> retourner un tarif de 0 CHF.</li>
+            <li><b>REQ-PARK-03</b> <b>Quand</b> la durée dépasse 30 minutes, le système <b>doit</b> facturer 2 CHF par heure.</li>
+            <li><b>REQ-PARK-04</b> Le système <b>doit</b> plafonner le tarif à 20 CHF par jour.</li>
+          </ul>
+          <br>
+          <h3 class="center">La spec semble complète.</h3>
+        </section>
+
+        <section>
+          <h2>12.13 L'agent : <mono>tools/agent.py</mono></h2>
+          <div class="code1">
+            <pre><code class="python" data-trim>
+prompt = make_prompt(spec)                    # instructions + parking.h + spec
+write("agent/prompt.md", prompt)
+reply = ask_ollama(prompt)                    # or ask_claude(prompt): claude -p
+write("agent/reponse.md", reply)
+write("src/parking.cpp", extract_cpp(reply))  # the code block of the reply
+            </code></pre>
+          </div>
+          <ul class="bullets small">
+            <li>Un appel = une <highlight>conversation neuve</highlight> (12.9)</li>
+            <li>Le modèle ne voit que son <highlight>prompt</highlight> : ni les tests, ni le projet</li>
+            <li>Ni outil ni boucle : le script écrit le fichier ; compiler, tester, recommencer : <highlight>vous</highlight>, le harnais</li>
+          </ul>
+          <p class="footnote center">Extrait simplifié de <mono>tools/agent.py</mono></p>
+        </section>
+
+        <section>
+          <h2>💻 12.13 À vous : premier essai</h2>
+          <div class="code1">
+            <pre><code class="bash" data-trim>
+python tools/agent.py spec/parking.md            # demo: Ollama
+python tools/agent.py spec/parking.md --claude   # demo: Claude Code
+cmake --build build
+build/parking_cli 0 30 61 -5
+ctest --test-dir build
+            </code></pre>
+          </div>
+          <ul class="bullets small">
+            <li>Votre modèle : à vous d'adapter l'appel ; l'important, c'est la mécanique</li>
+          </ul>
+          <ol class="plain">
+            <li>Combien de tests passent ? Lesquels échouent ?</li>
+            <li>Mêmes échecs que vos voisins ?</li>
+            <li>Ouvrir <mono>agent/prompt.md</mono> : qu'a reçu le modèle ?</li>
+          </ol>
+        </section>
+
+        <section>
+          <h2>12.13 Premier essai : un exemple</h2>
+          <div class="code2">
+            <div>
+              <p><mono>src/parking.cpp</mono></p>
+              <pre><code class="cpp" data-trim>
+int parking_fee(int minutes)
+{
+  if (minutes &lt; 30)                // REQ-PARK-02
+    return 0;
+  // REQ-PARK-03: started hour
+  const int hours = (minutes + 59) / 60;
+  // REQ-PARK-04: cap
+  return std::min(hours * 2, 20);
+}
+              </code></pre>
+            </div>
+            <div>
+              <p><mono>ctest --test-dir build</mono></p>
+              <pre><code class="nohighlight" data-trim>
+50% tests passed, 6 tests failed out of 12
+  3 - ParkingFee.Free30Min (Failed)
+  6 - ParkingFee.StartedHalfHour61Min (Failed)
+  7 - ParkingFee.StartedHalfHour90Min (Failed)
+ 10 - ParkingFee.Cap1450Min (Failed)
+ 11 - ParkingFee.Cap2880Min (Failed)
+ 12 - ParkingFee.NegativeRejected (Failed)
+              </code></pre>
+            </div>
+          </div>
+          <ul class="bullets small">
+            <li>Code propre, qui cite la spec : <highlight>6 / 12</highlight></li>
+            <li>Échecs : là où la spec ne dit rien, l'agent a <highlight>deviné</highlight></li>
+            <li>Écrit pour l'exemple ; votre modèle : d'autres choix</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>💻 12.13 Question</h2>
+          <br><br>
+          <h3 class="center">D'après cette spec, combien coûte un stationnement de :<br><br>30 minutes ? 61 minutes ? 1450 minutes (24 h 10) ? −5 minutes ?</h3>
+        </section>
+
+        <section>
+          <h2>💻 12.13 Réponse</h2>
+          <table class="grid">
+            <tr><th>Durée</th><th>Ce que dit la spec</th><th>Le client</th></tr>
+            <tr><td>30 minutes</td><td>Rien : ni « inférieure à 30 », ni « dépasse 30 »</td><td>0</td></tr>
+            <tr><td>61 minutes</td><td>2, 3 ou 4 CHF ? à l'heure, à la demi-heure, à la minute ? gratuité déduite ?</td><td>3</td></tr>
+            <tr><td>1450 minutes</td><td>20, 21 ou 22 CHF ? plafond du total ou de chaque période de 24 heures ?</td><td>21</td></tr>
+            <tr><td>−5 minutes</td><td>Rien : pas de <b>Si… alors</b></td><td>erreur</td></tr>
+          </table>
+          <ul class="bullets">
+            <li>Ce que la spec ne dit pas, l'agent le décide, <highlight>en silence</highlight></li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>💻 12.13 À vous : deuxième essai</h2>
+          <ol class="plain">
+            <li>Lire les tests qui échouent, corriger <mono>spec/parking.md</mono></li>
+            <li>Relancer les mêmes commandes : <mono>agent.py</mono>, <mono>cmake --build</mono>, <mono>parking_cli</mono>, <mono>ctest</mono></li>
+            <li>12 / 12 ? Sinon, que manque-t-il dans la spec ?</li>
+          </ol>
+        </section>
+
+        <section>
+          <h2>12.13 La spec corrigée</h2>
+          <ul class="bullets small">
+            <li>Les tests qui échouent disent ce que le client veut</li>
+          </ul>
+          <ul class="bullets">
+            <li><b>REQ-PARK-02</b> <b>Quand</b> la durée est <highlight>comprise entre 0 et 30 minutes</highlight>, le système <b>doit</b> retourner un tarif de 0 CHF.</li>
+            <li><b>REQ-PARK-03</b> <b>Quand</b> la durée dépasse 30 minutes, le système <b>doit</b> facturer <highlight>1 CHF par demi-heure commencée</highlight>, comptée <highlight>depuis le début</highlight> du stationnement.</li>
+            <li><b>REQ-PARK-04</b> Le système <b>doit</b> plafonner à 20 CHF le montant de <highlight>chaque période de 24 heures</highlight>, comptée depuis le début du stationnement.</li>
+            <li><b>REQ-PARK-05</b> <highlight><b>Si</b></highlight> la durée est négative, <highlight><b>alors</b></highlight> le système <b>doit</b> refuser le calcul en levant <mono>std::invalid_argument</mono>.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>12.13 Bilan</h2>
+          <table class="grid">
+            <tr><th>Essai</th><th>Spec</th><th>Tests du client</th></tr>
+            <tr><td>1</td><td>floue</td><td>6 / 12 dans l'exemple ; dépend du modèle</td></tr>
+            <tr><td>2</td><td>corrigée</td><td><success>12 / 12</success> attendu ; à vérifier</td></tr>
+          </table>
+          <ul class="bullets">
+            <li>Même agent, même script : le progrès vient de <highlight>la spec</highlight></li>
+            <li>La boucle compiler, tester, corriger la spec : <highlight>vous</highlight>, le harnais</li>
+            <li>La spec ne garantit pas le code : le modèle peut sauter une consigne, et la même spec donne un autre code ; ce sont les tests qui vérifient</li>
+          </ul>
+          <p class="footnote center">Source : B. Böckeler. « Understanding Spec-Driven-Development: Kiro, spec-kit, and Tessl ». martinfowler.com (2025)</p>
+        </section>
+
+        <section>
+          <h2>12.13 Et les tests ?</h2>
+          <ul class="bullets">
+            <li>Ici, les tests étaient donnés <highlight>complets</highlight> ; d'habitude, non</li>
+            <li>Même stratégie : spec ⇒ <highlight>agent tests</highlight> ⇒ <mono>tests/</mono>, sans lire le code (12.11)</li>
+            <li>Puis à chaque étape : un agent <highlight>écrit</highlight>, un agent <highlight>vérifie</highlight>, un agent <highlight>corrige</highlight> (<em>writer, checker, fixer</em>)</li>
+            <li>L'humain écrit la spec et valide (12.7)</li>
+          </ul>
+        </section>
+
+      </section>
+
       <!----------          SYNTHESE          ---------->
       <section>
         <h2>Rien de nouveau ?</h2>
@@ -648,8 +915,9 @@
           <tr><td>Un critère de fin pour l'agent</td><td><em>Definition of Done</em> (Scrum) ; points « commencé » et « terminé » (Kanban)</td></tr>
           <tr><td>Choisir le niveau d'autonomie</td><td>Niveaux d'automatisation (Sheridan et Verplank, 1978 ; Parasuraman et al., 2000)</td></tr>
           <tr><td>Préparer ce qu'on délègue</td><td>La délégation en management</td></tr>
-          <tr><td>Un agent par module</td><td>Loi de Conway (1968) ; Brooks (1975)</td></tr>
+          <tr><td>Fixer qui lit et écrit quoi</td><td>Loi de Conway (1968) ; Brooks (1975)</td></tr>
           <tr><td>Des rôles et des permissions</td><td>Gaia (Zambonelli et al., 2003)</td></tr>
+          <tr><td>Se méfier des instructions cachées dans les données lues</td><td>Injection SQL : ne pas mélanger code et données</td></tr>
           <tr><td>L'agent tests ne lit pas le code</td><td>Le développeur ne teste pas son propre programme (Myers, 1979)</td></tr>
           <tr><td>Relire le diff avant le merge</td><td>Revue de code, gestion de versions</td></tr>
           <tr><td>Les tests ne suffisent pas</td><td>Dijkstra (1970) ; sûreté et vivacité (Lamport, 2002)</td></tr>
@@ -658,51 +926,8 @@
           <li><highlight>Ce qui change</highlight> : l'exécutant, un LLM qui se perd, se laisse distraire, peut modifier les tests</li>
           <li><highlight>Ce qui change</highlight> : le coût, le code devient bon marché, la relecture devient le goulot</li>
         </ul>
+        <p class="footnote center">Sources : T. B. Sheridan, W. L. Verplank. « Human and Computer Control of Undersea Teleoperators ». MIT (1978)<br>G. J. Myers. The Art of Software Testing. Wiley (1979)</p>
         <aside class="notes">Les pratiques existaient ; elles étaient délaissées parce que trop coûteuses ou mal aimées. Avec un agent, elles deviennent indispensables.</aside>
-      </section>
-
-      <!----------          DANS MES PROJETS          ---------->
-      <section>
-
-        <section>
-          <h2>Exemples</h2>
-          <ul class="bullets">
-            <li><highlight>ARGOS</highlight> : toute une partie des exercices passée à la trappe ; vu à temps, impact limité</li>
-            <li><highlight>Pantheon</highlight> : des redimensionnements d'images incorrects ; vérifiés et corrigés rapidement</li>
-            <li><highlight>Mosketch</highlight> : un bug qui faisait planter l'application à la suppression d'un layer d'animation ; tentative de correction par un agent, sans succès</li>
-          </ul>
-        </section>
-
-        <section>
-          <h2>Dans mes projets : des spécifications qui manquent</h2>
-          <ul class="bullets">
-            <li><highlight>ARGOS</highlight> : des énoncés d'exercices trop spécifiques, peu didactiques ; corrigé dès le début</li>
-            <li><highlight>Cours de C</highlight> : des slides sur-spécifiées (C99, C23, GCC…), indigestes pour les étudiants</li>
-            <li><highlight>Pantheon</highlight> : des cartes avec des tensions entre la version française et la version anglaise
-              <ul>
-                <li>La solution évidente : prendre la version de la nationalité du personnage</li>
-                <li>La spec ne disait pas quelle version fait foi</li>
-              </ul>
-            </li>
-          </ul>
-        </section>
-
-        <section>
-          <h2>Dans mes projets : la validation</h2>
-          <table class="grid">
-            <tr><th>Projet</th><th>Ce que je fais</th><th>Niveau</th></tr>
-            <tr><td>Paillasse</td><td>je donne les specs, je teste le résultat</td><td>L4</td></tr>
-            <tr><td>Pantheon</td><td>presque pareil</td><td>L4</td></tr>
-            <tr><td>ARGOS</td><td>je valide les énoncés et les solutions, je refais tous les exercices à blanc</td><td>L3</td></tr>
-            <tr><td>Mosketch</td><td>code critique : je suis beaucoup plus vigilant</td><td>L1 à L2</td></tr>
-          </table>
-        </section>
-
-        <section>
-          <h2>Dans mes projets : la factory d'ARGOS</h2>
-          <div class="seq"><img src="./medias/argos_factory_pipeline.png" alt="Pipeline d'un exercice dans la factory d'ARGOS : un agent par responsabilité (Write statement, Check statement, Fix statement ; Write tests, Check tests ; Write solution, Check solution ; Arbitrate), des scripts pour les contrôles mécaniques (Tests fail on stub, Run checks, Send to review), et la validation par l'humain"></div>
-        </section>
-
       </section>
 
       <!----------          EXERCICE          ---------->
